@@ -73,3 +73,21 @@ def redirect_image(filename: str):
 def redirect_video(filename: str):
     public_url = supabase.storage.from_("gallery").get_public_url(f"processed/videos/{filename}")
     return RedirectResponse(url=public_url)
+
+@app.get("/debug-info")
+def debug_info():
+    try:
+        # Read the detection.py lines 230 to 240
+        import os
+        path = "app/routes/detection.py"
+        if not os.path.exists(path):
+            path = "backend/app/routes/detection.py"
+        with open(path, "r") as f:
+            lines = f.readlines()
+        return {
+            "file_exists": os.path.exists(path),
+            "total_lines": len(lines),
+            "lines_230_238": lines[230:238] if len(lines) > 230 else []
+        }
+    except Exception as e:
+        return {"error": str(e)}
